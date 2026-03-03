@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAYED - Football Manager</title>
+  <meta name="description" content="ZAYED - Football Team Management System" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ===== LOGIN / REGISTER SCREEN ===== -->
+  <div id="login-screen" class="login-screen active">
+    <div class="login-bg">
+      <div class="login-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="pitch-lines-bg"></div>
+    </div>
+    <div class="login-container">
+      <div class="login-logo-wrap">
+        <div class="logo-icon">
+          <img src="logo.png" alt="ZAYED Logo"
+            style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 20px rgba(0,230,118,0.5))" />
+        </div>
+        <div class="logo-text-wrap">
+          <span class="logo-text-main">ZAYED</span>
+          <span class="logo-text-sub">Football Manager</span>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <!-- Auth Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuthTab('login', this)">تسجيل الدخول</button>
+          <button class="auth-tab" onclick="switchAuthTab('register', this)">حساب جديد</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="auth-login" class="auth-panel active">
+          <h2 class="login-title">مرحباً بعودتك! 👋</h2>
+          <p class="login-sub">سجل دخولك للوصول إلى لوحة التحكم</p>
+          <form class="login-form" onsubmit="doLogin(event)">
+            <div class="form-group">
+              <label>الاسم أو البريد الإلكتروني</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" id="login-user" placeholder="اسمك أو بريدك..." autocomplete="username" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="login-pass" placeholder="كلمة المرور..." autocomplete="current-password" />
+              </div>
+            </div>
+            <button type="submit" class="btn-login"><span>دخول</span><span class="btn-arrow">←</span></button>
+            <div style="margin-top:16px; text-align:center">
+              <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:8px">أو الدخول السريع كزائر:</p>
+              <button type="button" class="btn-google" onclick="registerAsVisitorGoogle()">
+                <span>🌐</span> الدخول عبر Google
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="auth-register" class="auth-panel">
+          <!-- Step 1: Choose role -->
+          <div id="reg-step1">
+            <h2 class="login-title">إنشاء حساب جديد 🆕</h2>
+            <p class="login-sub">اختر نوع حسابك للمتابعة</p>
+            <div class="reg-role-cards">
+              <div class="reg-role-card" onclick="selectRegRole('player', this)">
+                <span class="reg-role-icon">⚽</span>
+                <span class="reg-role-name">لاعب الفريق</span>
+                <span class="reg-role-desc">يتطلب موافقة المدير الفني</span>
+                <div class="reg-role-check">✓</div>
+              </div>
+              <div class="reg-role-card" onclick="selectRegRole('visitor', this)">
+                <span class="reg-role-icon">👁</span>
+                <span class="reg-role-name">زائر</span>
+                <span class="reg-role-desc">وصول فوري للمحتوى العام</span>
+                <div class="reg-role-check">✓</div>
+              </div>
+            </div>
+            <div class="visitor-options" id="visitor-options" style="display:none">
+              <p style="text-align:center;color:var(--text-muted);font-size:0.82rem;margin-bottom:12px">الدخول السريع
+                للزوار:</p>
+              <button class="btn-google" onclick="registerAsVisitorGoogle()">
+                <span>🌐</span> متابعة عبر Google
+              </button>
+            </div>
+            <button id="reg-next-btn" class="btn-login" style="display:none" onclick="goRegStep2()">
+              <span>التالي</span><span class="btn-arrow">←</span>
+            </button>
+          </div>
+          <!-- Step 2: Fill form -->
+          <div id="reg-step2" style="display:none">
+            <button class="back-btn" onclick="goRegStep1()">← رجوع</button>
+            <h2 class="login-title" id="reg-step2-title">بيانات اللاعب</h2>
+            <form class="login-form" onsubmit="doRegister(event)">
+              <div class="form-group">
+                <label>الاسم الكامل *</label>
+                <div class="input-wrap">
+                  <span class="input-icon">👤</span>
+                  <input type="text" id="reg-name" placeholder="اسمك الكامل..." required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>البريد الإلكتروني *</label>
+                <div class="input-wrap">
+                  <span class="input-icon">📧</span>
+                  <input type="email" id="reg-email" placeholder="بريدك الإلكتروني..." required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>كلمة المرور *</label>
+                <div class="input-wrap">
+                  <span class="input-icon">🔒</span>
+                  <input type="password" id="reg-pass" placeholder="كلمة مرور قوية..." required minlength="6" />
+                </div>
+              </div>
+              <div class="form-group" id="reg-position-group" style="display:none">
+                <label>مركزك في الملعب</label>
+                <div class="input-wrap">
+                  <span class="input-icon">🙍</span>
+                  <select id="reg-position" class="modal-input" style="padding-right:36px;width:100%">
+                    <option value="">اختر مركزك</option>
+                    <option value="gk">حارس مرمى</option>
+                    <option value="def">مدافع</option>
+                    <option value="mid">لاعب وسط</option>
+                    <option value="fwd">مهاجم</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-login" id="reg-submit-btn">
+                <span id="reg-btn-text">إنشاء الحساب</span><span class="btn-arrow">←</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Pending approval message -->
+        <div id="auth-pending" class="auth-panel" style="text-align:center;padding:20px 0">
+          <div style="font-size:3rem;margin-bottom:16px">⏳</div>
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:8px">في انتظار الموافقة</h2>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px">تم إرسال طلبك للمدير الفني. ستتلقى
+            إشعاراً عند قبولك.</p>
+          <button class="btn-secondary" onclick="switchAuthTab('login', document.querySelector('.auth-tab'))">رجوع
+            للدخول</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" class="app hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <img src="logo.png" alt="ZAYED"
+            style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(0,230,118,0.4))" />
+        </div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-name">ZAYED</span>
+          <span class="sidebar-tagline">Football Manager</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">القائمة الرئيسية</div>
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+          <span class="nav-icon">🏟️</span><span class="nav-label">لوحة التحكم</span>
+        </a>
+        <a href="#" class="nav-item" data-page="team" onclick="navigate('team',this)">
+          <span class="nav-icon">⚽</span><span class="nav-label">إدارة الفريق</span>
+        </a>
+        <a href="#" class="nav-item" data-page="tactics" onclick="navigate('tactics',this)">
+          <span class="nav-icon">🗺️</span><span class="nav-label">اللوحة التكتيكية</span>
+        </a>
+        <a href="#" class="nav-item" data-page="stats" onclick="navigate('stats',this)">
+          <span class="nav-icon">📊</span><span class="nav-label">الإحصائيات</span>
+        </a>
+        <div class="nav-section-label">التواصل</div>
+        <a href="#" class="nav-item team-only" data-page="team-chat" onclick="navigate('team-chat',this)">
+          <span class="nav-icon">💬</span><span class="nav-label">غرفة الفريق</span>
+          <span class="nav-badge team-badge">🔒</span>
+        </a>
+        <a href="#" class="nav-item" data-page="public-chat" onclick="navigate('public-chat',this)">
+          <span class="nav-icon">🌐</span><span class="nav-label">دردشة عامة</span>
+        </a>
+        <div class="nav-section-label">الجدول والتدريب</div>
+        <a href="#" class="nav-item" data-page="matches" onclick="navigate('matches',this)">
+          <span class="nav-icon">🏆</span><span class="nav-label">المباريات</span>
+        </a>
+        <a href="#" class="nav-item" data-page="training" onclick="navigate('training',this)">
+          <span class="nav-icon">🥅</span><span class="nav-label">التدريبات</span>
+        </a>
+        <!-- Admin only -->
+        <div class="nav-section-label admin-only" id="admin-nav-section" style="display:none">الإدارة</div>
+        <a href="#" class="nav-item admin-only" id="admin-nav-item" data-page="admin" onclick="navigate('admin',this)"
+          style="display:none">
+          <span class="nav-icon">⚙️</span><span class="nav-label">إدارة المستخدمين</span>
+          <span class="nav-badge" id="pending-badge" style="display:none">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card" onclick="openProfileModal()" style="cursor:pointer" title="تعديل الملف الشخصي">
+          <div class="user-avatar" id="sidebar-avatar" style="overflow:hidden;flex-shrink:0">م</div>
+          <div class="user-info">
+            <span class="user-name" id="sidebar-username">المدرب أحمد</span>
+            <span class="user-role-badge" id="sidebar-role">مدرب رئيسي</span>
+          </div>
+          <button class="logout-btn" onclick="event.stopPropagation();doLogout()" title="تسجيل خروج">⏻</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <div class="page-breadcrumb">
+            <span class="breadcrumb-icon">🏠</span>
+            <span id="page-title">لوحة التحكم</span>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="بحث سريع..." class="search-input" />
+          </div>
+          <button class="notif-btn" onclick="toggleNotif()">🔔<span class="notif-dot"></span></button>
+          <div class="topbar-avatar" id="topbar-avatar">م</div>
+        </div>
+      </header>
+
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-header"><span>الإشعارات</span><button class="notif-clear">مسح الكل</button></div>
+        <div class="notif-list">
+          <div class="notif-item unread"><span class="notif-dot-item green"></span>
+            <div>
+              <p>هدف جديد - محمد علي (الدقيقة 23)</p><small>منذ 5 دقائق</small>
+            </div>
+          </div>
+          <div class="notif-item unread"><span class="notif-dot-item blue"></span>
+            <div>
+              <p>مباراة غداً ضد نادي الأهلي</p><small>منذ ساعة</small>
+            </div>
+          </div>
+          <div class="notif-item"><span class="notif-dot-item yellow"></span>
+            <div>
+              <p>تحديث إحصائيات الجولة الأخيرة</p><small>منذ 3 ساعات</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pages-container">
+
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">لوحة التحكم 🏆</h1>
+              <p class="page-subtitle">مرحباً بك، هذا ملخص أداء فريقك اليوم</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="navigate('matches',null)">+ إضافة مباراة</button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card green-glow">
+              <div class="stat-icon-wrap green">⚽</div>
+              <div class="stat-info"><span class="stat-value" data-target="47">0</span><span class="stat-label">إجمالي
+                  الأهداف</span><span class="stat-trend up">↑ +5 هذا الشهر</span></div>
+              <div class="stat-ring"><svg viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" class="ring-bg" />
+                  <circle cx="30" cy="30" r="25" class="ring-fill green"
+                    style="stroke-dasharray:113;stroke-dashoffset:28" />
+                </svg></div>
+            </div>
+            <div class="stat-card blue-glow">
+              <div class="stat-icon-wrap blue">🥇</div>
+              <div class="stat-info"><span class="stat-value" data-target="12">0</span><span class="stat-label">عدد
+                  اللاعبين</span><span class="stat-trend up">↑ +2 جديد</span></div>
+              <div class="stat-ring"><svg viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" class="ring-bg" />
+                  <circle cx="30" cy="30" r="25" class="ring-fill blue"
+                    style="stroke-dasharray:113;stroke-dashoffset:45" />
+                </svg></div>
+            </div>
+            <div class="stat-card yellow-glow">
+              <div class="stat-icon-wrap yellow">🏆</div>
+              <div class="stat-info"><span class="stat-value" data-target="8">0</span><span class="stat-label">مباريات
+                  مكسوبة</span><span class="stat-trend up">↑ نسبة 80%</span></div>
+              <div class="stat-ring"><svg viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" class="ring-bg" />
+                  <circle cx="30" cy="30" r="25" class="ring-fill yellow"
+                    style="stroke-dasharray:113;stroke-dashoffset:23" />
+                </svg></div>
+            </div>
+            <div class="stat-card pink-glow">
+              <div class="stat-icon-wrap pink">🗓️</div>
+              <div class="stat-info"><span class="stat-value" data-target="10">0</span><span
+                  class="stat-label">المباريات المجدولة</span><span class="stat-trend neutral">← موسم 2026</span></div>
+              <div class="stat-ring"><svg viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" class="ring-bg" />
+                  <circle cx="30" cy="30" r="25" class="ring-fill pink"
+                    style="stroke-dasharray:113;stroke-dashoffset:56" />
+                </svg></div>
+            </div>
+          </div>
+          <div class="dashboard-row">
+            <div class="next-match-card">
+              <div class="card-label">المباراة القادمة</div>
+              <div class="match-teams">
+                <div class="team-side home">
+                  <div class="team-logo-big home">ز</div><span class="team-name-big">زايد</span>
+                </div>
+                <div class="vs-center">
+                  <div class="vs-badge">VS</div>
+                  <div class="match-time-info">
+                    <div class="match-date">غداً</div>
+                    <div class="match-hour">7:30 مساءً</div>
+                  </div>
+                  <div class="countdown-wrap" id="countdown">
+                    <span class="cd-item"><span id="cd-h">22</span><small>ساعة</small></span>
+                    <span class="cd-sep">:</span>
+                    <span class="cd-item"><span id="cd-m">30</span><small>دقيقة</small></span>
+                    <span class="cd-sep">:</span>
+                    <span class="cd-item"><span id="cd-s">00</span><small>ثانية</small></span>
+                  </div>
+                </div>
+                <div class="team-side away">
+                  <div class="team-logo-big away">أ</div><span class="team-name-big">الأهلي</span>
+                </div>
+              </div>
+              <div class="match-location"><span>📍</span><span>ملعب الزمالك الداخلي - القاهرة</span></div>
+            </div>
+            <div class="chart-card">
+              <div class="card-header-row">
+                <span class="card-label">أداء الفريق</span>
+                <div class="chart-tabs"><button class="chart-tab active">أسبوعي</button><button
+                    class="chart-tab">شهري</button></div>
+              </div>
+              <div class="mini-chart">
+                <div class="chart-bars">
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar green" style="height:60%"><span class="bar-tip">3</span></div><span
+                      class="bar-label">أح</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar blue" style="height:40%"><span class="bar-tip">2</span></div><span
+                      class="bar-label">اث</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar green" style="height:80%"><span class="bar-tip">4</span></div><span
+                      class="bar-label">ثل</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar yellow" style="height:20%"><span class="bar-tip">1</span></div><span
+                      class="bar-label">أر</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar green" style="height:100%"><span class="bar-tip">5</span></div><span
+                      class="bar-label">خم</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar blue" style="height:60%"><span class="bar-tip">3</span></div><span
+                      class="bar-label">جم</span>
+                  </div>
+                  <div class="chart-bar-wrap">
+                    <div class="chart-bar green" style="height:70%"><span class="bar-tip">4</span></div><span
+                      class="bar-label">سب</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-row">
+            <div class="top-scorers-card">
+              <div class="card-header-row"><span class="card-label">🥇 أفضل الهدافين</span><button class="see-all"
+                  onclick="navigate('stats',null)">عرض الكل</button></div>
+              <div class="scorers-list" id="scorers-list"></div>
+            </div>
+            <div class="activity-card">
+              <div class="card-header-row"><span class="card-label">📋 آخر الأنشطة</span><span
+                  class="card-date">اليوم</span></div>
+              <div class="activity-list">
+                <div class="activity-item">
+                  <div class="activity-dot green"></div>
+                  <div class="activity-content"><span class="activity-text">هدف جديد - محمد علي (الدقيقة 23)</span><span
+                      class="activity-time">منذ 5 د</span></div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot blue"></div>
+                  <div class="activity-content"><span class="activity-text">تسجيل جلسة تدريب جديدة</span><span
+                      class="activity-time">منذ 2 س</span></div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot yellow"></div>
+                  <div class="activity-content"><span class="activity-text">إضافة لاعب جديد - عمر خالد</span><span
+                      class="activity-time">منذ 4 س</span></div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot green"></div>
+                  <div class="activity-content"><span class="activity-text">فوز 4-2 ضد نادي النصر</span><span
+                      class="activity-time">أمس</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Page -->
+        <div id="page-team" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">إدارة الفريق 👥</h1>
+              <p class="page-subtitle">إدارة كاملة للاعبين والمراكز والبيانات</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-secondary" onclick="showFormation()">🗺 التشكيلة</button>
+              <button class="btn-primary coach-only" onclick="openPlayerModal()">+ إضافة لاعب</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="filterPlayers('all',this)">الكل (12)</button>
+              <button class="filter-tab" onclick="filterPlayers('gk',this)">حراس (1)</button>
+              <button class="filter-tab" onclick="filterPlayers('def',this)">دفاع (3)</button>
+              <button class="filter-tab" onclick="filterPlayers('mid',this)">وسط (4)</button>
+              <button class="filter-tab" onclick="filterPlayers('fwd',this)">هجوم (4)</button>
+            </div>
+            <input type="text" placeholder="بحث باسم أو رقم..." class="filter-input"
+              oninput="searchPlayers(this.value)" />
+          </div>
+          <div class="players-grid" id="players-grid"></div>
+          <div class="formation-overlay" id="formation-overlay">
+            <div class="formation-panel">
+              <div class="formation-header">
+                <h3>التشكيلة الحالية</h3><button onclick="closeFormation()" class="close-btn">✕</button>
+              </div>
+              <div class="mini-pitch">
+                <div class="mini-pitch-lines">
+                  <div class="mpitch-outer"></div>
+                  <div class="mpitch-center-line"></div>
+                  <div class="mpitch-center-circle"></div>
+                  <div class="mpitch-goal top"></div>
+                  <div class="mpitch-goal bottom"></div>
+                </div>
+                <div class="formation-players" id="formation-display"></div>
+              </div>
+              <div class="formation-selector">
+                <span>التشكيلة:</span>
+                <button class="form-sel active" onclick="setFormation('2-1-1',this)">2-1-1</button>
+                <button class="form-sel" onclick="setFormation('1-2-1',this)">1-2-1</button>
+                <button class="form-sel" onclick="setFormation('1-1-2',this)">1-1-2</button>
+                <button class="form-sel" onclick="setFormation('2-2',this)">2-2</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactics Page -->
+        <div id="page-tactics" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">اللوحة التكتيكية 🗺</h1>
+              <p class="page-subtitle">ارسم خططك وتحريك اللاعبين بشكل تفاعلي</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-secondary" onclick="clearBoard()">🗑 مسح</button>
+              <button class="btn-secondary" onclick="undoAction()">↩ تراجع</button>
+              <button class="btn-primary" onclick="saveTactic()">💾 حفظ</button>
+            </div>
+          </div>
+          <div class="tactics-layout">
+            <div class="tools-panel">
+              <div class="tool-section"><span class="tool-section-label">الأدوات</span>
+                <button class="tool-btn active" id="tool-move" onclick="setTool('move',this)" title="تحريك">✋</button>
+                <button class="tool-btn" id="tool-arrow" onclick="setTool('arrow',this)" title="سهم">⟶</button>
+                <button class="tool-btn" id="tool-dribble" onclick="setTool('dribble',this)" title="مراوغة">〜</button>
+                <button class="tool-btn" id="tool-pass" onclick="setTool('pass',this)" title="تمرير">⤿</button>
+                <button class="tool-btn" id="tool-erase" onclick="setTool('erase',this)" title="ممحاة">⌫</button>
+              </div>
+              <div class="tool-section"><span class="tool-section-label">الألوان</span>
+                <div class="color-palette">
+                  <button class="color-btn active" style="background:#00E676"
+                    onclick="setColor('#00E676',this)"></button>
+                  <button class="color-btn" style="background:#00B0FF" onclick="setColor('#00B0FF',this)"></button>
+                  <button class="color-btn" style="background:#FF6B6B" onclick="setColor('#FF6B6B',this)"></button>
+                  <button class="color-btn" style="background:#FFD93D" onclick="setColor('#FFD93D',this)"></button>
+                  <button class="color-btn" style="background:#FFFFFF" onclick="setColor('#FFFFFF',this)"></button>
+                </div>
+              </div>
+              <div class="tool-section"><span class="tool-section-label">التشكيلة</span>
+                <button class="form-sel-small active" onclick="setTacticFormation('2-1-1',this)">2-1-1</button>
+                <button class="form-sel-small" onclick="setTacticFormation('1-2-1',this)">1-2-1</button>
+                <button class="form-sel-small" onclick="setTacticFormation('1-1-2',this)">1-1-2</button>
+                <button class="form-sel-small" onclick="setTacticFormation('2-2',this)">2-2</button>
+              </div>
+              <div class="tool-section"><span class="tool-section-label">الخصم</span>
+                <label class="toggle-wrap"><input type="checkbox" id="show-opponent"
+                    onchange="toggleOpponent(this)" /><span class="toggle-slider"></span><span>إظهار
+                    الخصم</span></label>
+              </div>
+              <div class="tool-section"><span class="tool-section-label">الخطط المحفوظة</span>
+                <div class="saved-tactics" id="saved-tactics-list">
+                  <div class="saved-tactic-item" onclick="loadTactic('هجوم سريع')"><span>⚡</span> هجوم سريع</div>
+                  <div class="saved-tactic-item" onclick="loadTactic('ضغط عالي')"><span>🔥</span> ضغط عالي</div>
+                  <div class="saved-tactic-item" onclick="loadTactic('دفاع متين')"><span>🛡</span> دفاع متين</div>
+                </div>
+              </div>
+            </div>
+            <div class="pitch-container">
+              <canvas id="tactics-canvas" class="tactics-canvas"></canvas>
+              <div class="pitch-overlay-players" id="tactic-players"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Page -->
+        <div id="page-stats" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">الإحصائيات 📊</h1>
+              <p class="page-subtitle">تحليل شامل لأداء الفريق واللاعبين</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-secondary">📥 تصدير PDF</button>
+              <select class="season-select">
+                <option>الموسم الحالي 2026</option>
+                <option>موسم 2025</option>
+                <option>موسم 2024</option>
+              </select>
+            </div>
+          </div>
+          <div class="stats-overview-grid">
+            <div class="stat-overview-card">
+              <div class="sov-icon">⚽</div>
+              <div class="sov-body"><span class="sov-num">47</span><span class="sov-lbl">أهداف مسجلة</span></div>
+              <div class="sov-progress">
+                <div class="sov-bar" style="width:78%"></div>
+              </div>
+            </div>
+            <div class="stat-overview-card">
+              <div class="sov-icon">🥅</div>
+              <div class="sov-body"><span class="sov-num">18</span><span class="sov-lbl">أهداف مستقبلة</span></div>
+              <div class="sov-progress">
+                <div class="sov-bar blue" style="width:30%"></div>
+              </div>
+            </div>
+            <div class="stat-overview-card">
+              <div class="sov-icon">🎯</div>
+              <div class="sov-body"><span class="sov-num">67%</span><span class="sov-lbl">دقة التمرير</span></div>
+              <div class="sov-progress">
+                <div class="sov-bar yellow" style="width:67%"></div>
+              </div>
+            </div>
+            <div class="stat-overview-card">
+              <div class="sov-icon">🏆</div>
+              <div class="sov-body"><span class="sov-num">82%</span><span class="sov-lbl">نسبة الفوز</span></div>
+              <div class="sov-progress">
+                <div class="sov-bar" style="width:82%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stats-table-card">
+            <div class="card-header-row"><span class="card-label">📋 إحصائيات اللاعبين</span>
+              <div class="table-sort-wrap"><span>ترتيب:</span><select class="table-sort"
+                  onchange="sortStats(this.value)">
+                  <option value="goals">الأهداف</option>
+                  <option value="assists">التمريرات</option>
+                  <option value="rating">التقييم</option>
+                </select></div>
+            </div>
+            <div class="stats-table-wrap">
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>اللاعب</th>
+                    <th>المركز</th>
+                    <th>مباريات</th>
+                    <th>أهداف</th>
+                    <th>تمريرات</th>
+                    <th>صفراء</th>
+                    <th>التقييم</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="player-cards-section">
+            <div class="card-header-row"><span class="card-label">🃏 البطاقات الرقمية</span></div>
+            <div class="player-digital-cards" id="digital-cards"></div>
+          </div>
+        </div>
+
+        <!-- Team Chat Page -->
+        <div id="page-team-chat" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">غرفة الفريق 💬</h1>
+              <p class="page-subtitle">تواصل خاص بين أعضاء الفريق فقط</p>
+            </div>
+            <div class="page-actions"><span class="online-count" id="team-online">🟢 <span>5</span> متصل</span></div>
+          </div>
+          <div class="chat-layout">
+            <div class="chat-members-panel">
+              <div class="panel-label">👥 أعضاء الفريق</div>
+              <div class="chat-members-list" id="team-members-list"></div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-messages" id="team-chat-messages"></div>
+              <div class="chat-input-bar">
+                <button class="chat-attach-btn" onclick="openEmojiPicker('team')" title="إيموشن">😊</button>
+                <button class="chat-attach-btn" onclick="triggerFileUpload('team-img')" title="صورة">🖼</button>
+                <button class="chat-attach-btn" onclick="triggerFileUpload('team-vid')" title="فيديو">🎬</button>
+                <input type="file" id="team-img" accept="image/*" style="display:none"
+                  onchange="handleFileAttach('team',this,'image')" />
+                <input type="file" id="team-vid" accept="video/*" style="display:none"
+                  onchange="handleFileAttach('team',this,'video')" />
+                <input type="text" id="team-chat-input" class="chat-input" placeholder="اكتب رسالتك للفريق..."
+                  onkeydown="chatKeyDown('team',event)" />
+                <button class="chat-send-btn" onclick="sendMessage('team')">إرسال ←</button>
+              </div>
+            </div>
+          </div>
+          <!-- Emoji Picker -->
+          <div class="emoji-picker" id="team-emoji-picker">
+            <div class="emoji-grid" id="team-emoji-grid"></div>
+          </div>
+        </div>
+
+        <!-- Public Chat Page -->
+        <div id="page-public-chat" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">الدردشة العامة 🌐</h1>
+              <p class="page-subtitle">مساحة مفتوحة للجميع - لاعبون وزوار</p>
+            </div>
+            <div class="page-actions"><span class="online-count">🟢 <span id="public-online-count">12</span> متصل</span>
+            </div>
+          </div>
+          <div class="chat-layout">
+            <div class="chat-members-panel">
+              <div class="panel-label">🌐 المتصلون الآن</div>
+              <div class="chat-members-list" id="public-members-list"></div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-messages" id="public-chat-messages"></div>
+              <div class="chat-input-bar">
+                <button class="chat-attach-btn" onclick="openEmojiPicker('public')" title="إيموشن">😊</button>
+                <button class="chat-attach-btn" onclick="triggerFileUpload('pub-img')" title="صورة">🖼</button>
+                <button class="chat-attach-btn" onclick="triggerFileUpload('pub-vid')" title="فيديو">🎬</button>
+                <input type="file" id="pub-img" accept="image/*" style="display:none"
+                  onchange="handleFileAttach('public',this,'image')" />
+                <input type="file" id="pub-vid" accept="video/*" style="display:none"
+                  onchange="handleFileAttach('public',this,'video')" />
+                <input type="text" id="public-chat-input" class="chat-input" placeholder="اكتب رسالتك..."
+                  onkeydown="chatKeyDown('public',event)" />
+                <button class="chat-send-btn" onclick="sendMessage('public')">إرسال ←</button>
+              </div>
+            </div>
+          </div>
+          <div class="emoji-picker" id="public-emoji-picker">
+            <div class="emoji-grid" id="public-emoji-grid"></div>
+          </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="page-admin" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">إدارة المستخدمين ⚙</h1>
+              <p class="page-subtitle">موافقة على طلبات انضمام اللاعبين</p>
+            </div>
+          </div>
+          <div class="admin-layout">
+            <div class="admin-card">
+              <div class="card-label">⏳ طلبات الانتظار</div>
+              <div class="pending-list" id="pending-list"></div>
+            </div>
+            <div class="admin-card">
+              <div class="card-label">✅ المستخدمون المقبولون</div>
+              <div class="approved-list" id="approved-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matches Page -->
+        <div id="page-matches" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">المباريات ⚽</h1>
+              <p class="page-subtitle">جميع المباريات والنتائج - موسم 2026</p>
+            </div>
+            <div class="page-actions"><button class="btn-primary" onclick="openMatchModal()">+ إضافة مباراة</button>
+            </div>
+          </div>
+          <div class="matches-layout">
+            <div class="standings-card">
+              <div class="card-label">جدول الترتيب 2026</div>
+              <div class="standings-table-wrap">
+                <table class="standings-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>الفريق</th>
+                      <th>لب</th>
+                      <th>ف</th>
+                      <th>ت</th>
+                      <th>خ</th>
+                      <th>نق</th>
+                    </tr>
+                  </thead>
+                  <tbody id="standings-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="matches-list-card">
+              <div class="card-header-row"><span class="card-label">نتائج المباريات</span>
+                <div class="match-filter-tabs">
+                  <button class="mf-tab active" onclick="filterMatches('all',this)">الكل</button>
+                  <button class="mf-tab" onclick="filterMatches('win',this)">فوز</button>
+                  <button class="mf-tab" onclick="filterMatches('draw',this)">تعادل</button>
+                  <button class="mf-tab" onclick="filterMatches('loss',this)">خسارة</button>
+                </div>
+              </div>
+              <div class="matches-list" id="matches-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training Page -->
+        <div id="page-training" class="page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-h1">التدريبات 🏋</h1>
+              <p class="page-subtitle">جدول التدريبات وتتبع الحضور - 2026</p>
+            </div>
+            <div class="page-actions"><button class="btn-primary" onclick="openTrainingModal()">+ جلسة جديدة</button>
+            </div>
+          </div>
+          <div class="training-layout">
+            <div class="training-calendar-card">
+              <div class="card-label">📅 رزنامة 2026</div>
+              <div class="mini-calendar" id="mini-calendar"></div>
+            </div>
+            <div class="sessions-card">
+              <div class="card-label">جلسات هذا الأسبوع</div>
+              <div class="sessions-list" id="sessions-list"></div>
+            </div>
+            <div class="attendance-card">
+              <div class="card-label">📊 نسب الحضور</div>
+              <div class="attendance-list" id="attendance-list"></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /pages-container -->
+    </main>
+  </div><!-- /app -->
+
+  <!-- Player Modal -->
+  <div class="modal-overlay" id="player-modal" onclick="closeModalOutside(event,'player-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">إضافة لاعب جديد</h3><button class="close-btn"
+          onclick="closeModal('player-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-upload-wrap">
+          <div class="avatar-upload" id="avatar-preview" onclick="triggerAvatarUpload()"><span
+              class="avatar-upload-icon">📷</span><span class="avatar-upload-text">اختر صورة</span></div><input
+            type="file" id="avatar-input" accept="image/*" onchange="previewAvatar(this)" style="display:none" />
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="player-name"
+              placeholder="اسم اللاعب..." class="modal-input" /></div>
+          <div class="form-group"><label>الرقم *</label><input type="number" id="player-number" placeholder="رقم القميص"
+              class="modal-input" min="1" max="99" /></div>
+          <div class="form-group"><label>المركز *</label><select id="player-position" class="modal-input">
+              <option value="">اختر المركز</option>
+              <option value="gk">حارس مرمى</option>
+              <option value="def">مدافع</option>
+              <option value="mid">لاعب وسط</option>
+              <option value="fwd">مهاجم</option>
+            </select></div>
+          <div class="form-group"><label>القدم المفضلة</label><select id="player-foot" class="modal-input">
+              <option value="right">يمنى</option>
+              <option value="left">يسرى</option>
+              <option value="both">كلاهما</option>
+            </select></div>
+          <div class="form-group"><label>العمر</label><input type="number" id="player-age" placeholder="العمر"
+              class="modal-input" min="15" max="50" /></div>
+          <div class="form-group"><label>الطول (سم)</label><input type="number" id="player-height" placeholder="الطول"
+              class="modal-input" /></div>
+        </div>
+        <div class="form-group full-width"><label>ملاحظات</label><textarea id="player-notes" placeholder="ملاحظات..."
+            class="modal-input" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('player-modal')">إلغاء</button><button
+          class="btn-primary" onclick="savePlayer()">💾 حفظ اللاعب</button></div>
+    </div>
+  </div>
+
+  <!-- Match Modal -->
+  <div class="modal-overlay" id="match-modal" onclick="closeModalOutside(event,'match-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة مباراة</h3><button class="close-btn" onclick="closeModal('match-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-form-grid">
+          <div class="form-group"><label>الفريق المنافس *</label><input type="text" id="match-opponent"
+              class="modal-input" placeholder="اسم الفريق..." /></div>
+          <div class="form-group"><label>التاريخ *</label><input type="date" id="match-date" class="modal-input" />
+          </div>
+          <div class="form-group"><label>الوقت</label><input type="time" id="match-time" class="modal-input"
+              value="19:30" /></div>
+          <div class="form-group"><label>الملعب</label><input type="text" id="match-venue" class="modal-input"
+              placeholder="اسم الملعب..." /></div>
+          <div class="form-group"><label>نتيجتنا</label><input type="number" id="match-score-us" class="modal-input"
+              min="0" /></div>
+          <div class="form-group"><label>نتيجة الخصم</label><input type="number" id="match-score-them"
+              class="modal-input" min="0" /></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('match-modal')">إلغاء</button><button
+          class="btn-primary" onclick="saveMatch()">💾 حفظ</button></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-overlay" id="profile-modal" onclick="closeModalOutside(event,'profile-modal')">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <h3>الملف الشخصي ✏️</h3><button class="close-btn" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-upload-wrap">
+          <div class="avatar-upload" id="profile-avatar-preview" onclick="triggerProfileAvatar()"
+            style="width:110px;height:110px">
+            <span class="avatar-upload-icon">📷</span>
+            <span class="avatar-upload-text">تغيير الصورة</span>
+          </div>
+          <input type="file" id="profile-avatar-input" accept="image/*" onchange="previewProfileAvatar(this)"
+            style="display:none" />
+        </div>
+        <div class="modal-form-grid" style="grid-template-columns:1fr">
+          <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="profile-name" class="modal-input"
+              placeholder="اسمك..." /></div>
+          <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="profile-email"
+              class="modal-input" placeholder="بريدك..." /></div>
+          <div class="form-group"><label>كلمة مرور جديدة <span style="color:var(--text-muted);font-size:.8em">(اتركها
+                فارغة للابقاء)</span></label><input type="password" id="profile-pass" class="modal-input"
+              placeholder="كلمة مرور جديدة..." /></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('profile-modal')">إلغاء</button>
+        <button class="btn-primary" onclick="saveProfile()">💾 حفظ التغييرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Training Modal -->
+  <div class="modal-overlay" id="training-modal" onclick="closeModalOutside(event,'training-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة جلسة تدريب 🏋</h3><button class="close-btn" onclick="closeModal('training-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-form-grid">
+          <div class="form-group"><label>عنوان الجلسة *</label><input type="text" id="training-title"
+              class="modal-input" placeholder="مثال: تدريب تكتيكي..." /></div>
+          <div class="form-group"><label>التاريخ *</label><input type="date" id="training-date" class="modal-input" />
+          </div>
+          <div class="form-group"><label>الوقت</label><input type="time" id="training-time" class="modal-input"
+              value="17:00" /></div>
+          <div class="form-group"><label>المدة (دقائق)</label><input type="number" id="training-duration"
+              class="modal-input" value="90" min="15" max="240" /></div>
+        </div>
+        <div class="form-group full-width"><label>محاور التدريب <span
+              style="color:var(--text-muted);font-size:.8em">(مفصولة بفاصلة)</span></label>
+          <input type="text" id="training-focus" class="modal-input" placeholder="مثال: تمرير، تكتيك، لياقة..." />
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-secondary"
+          onclick="closeModal('training-modal')">إلغاء</button><button class="btn-primary" onclick="saveTraining()">💾
+          حفظ الجلسة</button></div>
+    </div>
+  </div>
+
+  <!-- Player Detail Modal -->
+  <div class="modal-overlay" id="player-detail-modal" onclick="closeModalOutside(event,'player-detail-modal')">
+    <div class="modal" style="max-width:480px">
+      <div class="modal-header">
+        <h3>بيانات اللاعب 👤</h3><button class="close-btn" onclick="closeModal('player-detail-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="player-detail-content"></div>
+      <div class="modal-footer"><button class="btn-primary" onclick="closeModal('player-detail-modal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+
+</html>
